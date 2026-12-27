@@ -19,7 +19,6 @@ jobs:
           unzip -q src.zip -d app-src
           sed -i '/org.gradle.java.home/d' app-src/gradle.properties
           sed -i '/org.gradle.jvmargs/d' app-src/gradle.properties
-          sed -i '1i import java.util.Properties' app-src/app/build.gradle.kts
           sed -i 's/java\.util\.Properties()/Properties()/g' app-src/app/build.gradle.kts
           cd app-src && gradle assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../BG-Scholar-Admin.apk
