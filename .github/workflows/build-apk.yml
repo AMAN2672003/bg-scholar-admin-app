@@ -1,0 +1,26 @@
+name: Build Admin App
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: |
+          curl -L -o src.zip https://github.com/AMAN2672003/bg-scholar-admin-app/releases/download/v1.2-src/bg-scholar-admin-app-source.zip
+          unzip -q src.zip -d app-src
+          cd app-src && gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../BG-Scholar-Admin.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2
+          name: BG Scholar Admin App v1.2
+          files: BG-Scholar-Admin.apk
