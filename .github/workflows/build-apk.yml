@@ -20,7 +20,7 @@ jobs:
           sed -i '/org.gradle.java.home/d' "$ROOT/gradle.properties"
           sed -i '/org.gradle.jvmargs/d' "$ROOT/gradle.properties"
           sed -i 's/java\.util\.Properties()/Properties()/g' "$ROOT/app/build.gradle.kts" || true
-          touch "$ROOT/gradle.properties"; sed -i '/org.gradle.java.home/d' "$ROOT/gradle.properties"; sed -i '/org.gradle.jvmargs/d' "$ROOT/gradle.properties"; cd "$ROOT" && gradle assembleDebug
+          touch "$ROOT/gradle.properties"; sed -i '/org.gradle.java.home/d' "$ROOT/gradle.properties"; sed -i '/org.gradle.jvmargs/d' "$ROOT/gradle.properties"; echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> "$ROOT/gradle.properties"; echo "kotlin.daemon.jvmargs=-Xmx2g" >> "$ROOT/gradle.properties"; echo "org.gradle.workers.max=2" >> "$ROOT/gradle.properties"; cat "$ROOT/gradle.properties"; cd "$ROOT" && gradle assembleDebug --no-parallel
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/BG-Scholar-Admin.apk"
       - uses: softprops/action-gh-release@v2
         with:
