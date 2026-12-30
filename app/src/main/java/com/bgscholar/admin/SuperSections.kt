@@ -298,6 +298,12 @@ private fun sequentialAllotPlan(
                 val cap = roomDef.optInt("capacity", 0)
                 val roomName = roomDef.str("name")
                 val taken = mutableMapOf<Int, String>()
+                // Category-wise alag room (website niyam): ek room +
+                // shift mein sirf ek hi class category.
+                val roomCategories = seated.filter {
+                    it.str("centre_id") == cid && shiftOf(state, it) == shift &&
+                        it.str("room_number") == roomName
+                }.map { categoryOf(it) }.toMutableSet()
                 var filled = 0
                 seated.filter {
                     it.str("centre_id") == cid && shiftOf(state, it) == shift &&
@@ -310,8 +316,11 @@ private fun sequentialAllotPlan(
                 for (seat in 1..cap) {
                     if (filled >= cap) break
                     if (taken.containsKey(seat)) continue
+                    if (roomCategories.size > 1) break
                     val idx = queue.indexOfFirst {
-                        val e = eligibleShift(it); e == null || e == shift
+                        val e = eligibleShift(it)
+                        (e == null || e == shift) &&
+                            (roomCategories.isEmpty() || categoryOf(it) in roomCategories)
                     }
                     if (idx < 0) break
                     val st = queue.removeAt(idx)
@@ -322,6 +331,7 @@ private fun sequentialAllotPlan(
                         .minByOrNull { counts[it] ?: 0 } ?: "A"
                     counts[paperSet] = (counts[paperSet] ?: 0) + 1
                     taken[seat] = paperSet; filled++
+                    roomCategories.add(categoryOf(st))
                     updates.add(listOf(st.str("id"), cid, roomName,
                         seat.toString(), paperSet, shift.toString()))
                     seated.add(JSONObject()
@@ -385,7 +395,7 @@ fun CentresSection(state: AppState, act: Act) {
             )
         }
         Text(
-            "Room 1 ki seat full, phir Room 2 — centre full to agla centre. " +
+            "Har category ka alag room (Class 3-5, 6-8, 9-10, 11-12). Room 1 full, phir Room 2 — centre full to agla centre. " +
                 "Centre delete ho to students yahi se naye centre par re-allot honge, " +
                 "phir Admit Card regenerate karo.",
             color = Color.Gray, fontSize = 13.sp,
